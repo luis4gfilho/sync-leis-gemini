@@ -12,8 +12,8 @@ jobs:
       - name: Clonar repositório de automação
         uses: actions/checkout@v4
 
-      - name: Clonar repositório público ctresb/leis
-        run: git clone https://github.com/ctresb/leis.git ./leis
+      - name: Clonar repositório público ctresb/leis (sem histórico)
+        run: git clone --depth 1 https://github.com/ctresb/leis.git ./leis
 
       - name: Configurar Python
         uses: actions/setup-python@v5
@@ -23,8 +23,8 @@ jobs:
       - name: Instalar dependências
         run: pip install google-api-python-client google-auth
 
-      - name: Consolidar e atualizar Google Drive
+      - name: Consolidar tudo e atualizar Google Drive
         env:
           GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-          DRIVE_FILE_ID: ${{ secrets.DRIVE_FILE_ID }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
         run: python sync_drive.py

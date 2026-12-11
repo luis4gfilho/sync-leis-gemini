@@ -1,0 +1,37 @@
+name: Gerar Catálogo JSON do Painel Web
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 9 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  gerar-catalogo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Liberar espaço em disco
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Clonar repositório de automação
+        uses: actions/checkout@v4
+
+      - name: Clonar repositório ctresb/leis
+        run: git clone --depth 1 https://github.com/ctresb/leis.git ./leis
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gerar catalogo_leis.json completo
+        run: python gerar_catalogo_json.py
+
+      - name: Publicar catalogo_leis.json no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add catalogo_leis.json
+          git diff --staged --quiet || (git commit -m "Atualiza catalogo_leis.json completo" && git push)

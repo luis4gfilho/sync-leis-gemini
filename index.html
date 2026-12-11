@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advogado LAGFF — Painel Legislativo & Consultor Jurídico</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111827;
+      --bg-card: #1e293b;
+      --accent: #d97706;
+      --accent-hover: #f59e0b;
+      --border: #334155;
+    }
+    body {
+      background-color: var(--bg-primary);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .kelsen-step {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .kelsen-step:hover {
+      transform: translateX(4px);
+      border-color: var(--accent-hover);
+    }
+    .kelsen-active {
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.25) 0%, rgba(30, 41, 59, 0.95) 100%) !important;
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Institucional -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-3 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-lg">
+          ⚖️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base md:text-lg font-bold tracking-tight text-white">Advogado LAGFF</h1>
+            <span id="tg-badge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              Telegram Mini App
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Painel Legislativo Hierárquico (Pirâmide de Kelsen) & Consultor Lastreado</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="status-catalogo" class="text-xs px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300">
+          Carregando acervo...
+        </span>
+        <label class="cursor-pointer text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition">
+          📂 Importar JSON
+          <input type="file" id="input-json" accept=".json" class="hidden" />
+        </label>
+        <button id="btn-config-api" class="text-xs px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-medium transition">
+          🔑 Chave Gemini API
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal Chave API -->
+  <div id="modal-api" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-5 shadow-2xl">
+      <h2 class="text-base font-bold text-white mb-1">Configurar Chave da Gemini API</h2>
+      <p class="text-xs text-slate-400 mb-4">
+        A chave fica salva exclusivamente no armazenamento local (<code class="text-amber-400">localStorage</code>) do seu navegador para alimentar o chat jurídico lastreado.
+      </p>
+      <input type="password" id="input-api-key" placeholder="Cole sua GEMINI_API_KEY (AIzaSy...)"
+        class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white focus:outline-none focus:border-amber-500 mb-4" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-fechar-modal" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">Cancelar</button>
+        <button id="btn-salvar-api" class="px-4 py-1.5 rounded-lg text-xs bg-amber-600 text-white font-semibold hover:bg-amber-500">Salvar Chave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layout Principal -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Coluna Esquerda: Pirâmide de Kelsen + Filtros + Lista de Normas (8 cols) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- Barra de Filtros -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-5">
+          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Busca por Norma, Número ou Ementa</label>
+          <input type="text" id="filtro-busca" placeholder="Ex.: 14.133, ECA, 18.139, Primeira Infância..."
+            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Esfera Federativa</label>
+          <select id="filtro-esfera" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="">Todas as Esferas</option>
+            <option value="Internacional">Internacional</option>
+            <option value="Nacional">Nacional (Federal)</option>
+            <option value="Estadual">Estadual</option>
+            <option value="Pernambuco">Pernambuco (PE)</option>
+            <option value="Distrital">Distrital (DF)</option>
+            <option value="Municipal">Municipal</option>
+          </select>
+        </div>
+        <div class="md:col-span-4">
+          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Área Temática</label>
+          <select id="filtro-tema" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="">Todas as Áreas Temáticas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pirâmide de Kelsen + Resultados -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+
+        <!-- Pirâmide Interativa (5 cols) -->
+        <div class="md:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Pirâmide de Kelsen</h2>
+            <button id="btn-limpar-kelsen" class="text-[11px] text-slate-400 hover:text-white underline">Todos os graus</button>
+          </div>
+          <div id="kelsen-container" class="flex flex-col gap-1.5"></div>
+        </div>
+
+        <!-- Lista de Normas Filtradas (7 cols) -->
+        <div class="md:col-span-7 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span id="contador-resultados" class="text-xs text-slate-400">0 normas exibidas</span>
+            <button id="btn-usar-contexto" class="text-[11px] px-2.5 py-1 rounded bg-amber-600/20 border border-amber-500/40 text-amber-300 hover:bg-amber-600/30 transition">
+              📌 Fixar seleção no Chat
+            </button>
+          </div>
+
+          <div id="lista-normas" class="flex flex-col gap-2.5 max-h-[68vh] overflow-y-auto pr-1"></div>
+
+          <button id="btn-carregar-mais" class="hidden w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-medium transition">
+            Carregar mais normas
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coluna Direita: Chat Jurídico Estritamente Lastreado (4 cols) -->
+    <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl flex flex-col h-[78vh] lg:sticky lg:top-20">
+      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+            <span>🏛️</span> Consultor Lastreado nas Fontes
+          </h2>
+          <p class="text-[11px] text-slate-400">Respostas restritas às normas filtradas e indexadas</p>
+        </div>
+        <button id="btn-limpar-chat" class="text-[11px] text-slate-400 hover:text-white">Limpar</button>
+      </div>
+
+      <div id="chat-mensagens" class="flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 text-sm">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3 text-xs text-slate-300 leading-relaxed">
+          <strong class="text-amber-400 block mb-1">Advogado LAGFF pronto.</strong>
+          Filtre as normas pela <strong>Pirâmide de Kelsen</strong>, esfera federativa ou temática e faça sua consulta jurídica. Todas as respostas serão fundamentadas estritamente nas fontes selecionadas, indicando o arquivo bloco (<code class="text-amber-300">repositorio_leis_parte_X.txt</code>) correspondente.
+        </div>
+      </div>
+
+      <form id="form-chat" class="p-3 border-t border-slate-800 flex flex-col gap-2">
+        <textarea id="input-pergunta" rows="2" placeholder="Digite sua consulta jurídica baseada nas normas filtradas..."
+          class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 resize-none"></textarea>
+        <button type="submit" id="btn-enviar"
+          class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition">
+          Consultar Acervo Lastreado
+        </button>
+      </form>
+    </aside>
+
+  </main>
+
+  <script>
+    const GRAUS_KELSEN = [
+      { grau: 1, nome: "1. Constituição e Emendas", cor: "border-amber-500/70 bg-amber-950/30", largura: "w-full" },
+      { grau: 2, nome: "2. Tratados Internacionais", cor: "border-orange-500/60 bg-orange-950/20", largura: "w-full" },
+      { grau: 3, nome: "3. Leis Complementares", cor: "border-sky-500/60 bg-sky-950/20", largura: "w-full" },
+      { grau: 4, nome: "4. Leis Ordinárias e MPs", cor: "border-blue-500/60 bg-blue-950/20", largura: "w-full" },
+      { grau: 5, nome: "5. Decretos e Atos Infralegais", cor: "border-teal-500/60 bg-teal-950/20", largura: "w-full" },
+      { grau: 6, nome: "6. Normas Reguladoras", cor: "border-purple-500/60 bg-purple-950/20", largura: "w-full" },
+      { grau: 7, nome: "7. Jurisprudência e Súmulas", cor: "border-rose-500/60 bg-rose-950/20", largura: "w-full" }
+    ];
+
+    const NORMAS_EXEMPLO = [
+      { t: "Constituição da República Federativa do Brasil de 1988", e: "Norma fundamental e suprema do ordenamento jurídico brasileiro.", es: "Nacional", k: 1, c: "Constituição / Emendas", tm: "Direito Constitucional", f: "repositorio_leis_parte_1.txt", p: "federal/constituicao_1988.md" },
+      { t: "Convenção sobre os Direitos da Criança (Decreto nº 99.710/1990)", e: "Promulga a Convenção Internacional sobre os Direitos da Criança da ONU.", es: "Internacional", k: 2, c: "Tratados Internacionais", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_4.txt", p: "internacional/convencao_crianca.md" },
+      { t: "Lei Complementar nº 101/2000 (Lei de Responsabilidade Fiscal)", e: "Estabelece normas de finanças públicas voltadas para a responsabilidade na gestão fiscal.", es: "Nacional", k: 3, c: "Leis Complementares", tm: "Direito Financeiro", f: "repositorio_leis_parte_12.txt", p: "federal/lc_101_2000.md" },
+      { t: "Lei Federal nº 14.133/2021 (Nova Lei de Licitações e Contratos)", e: "Estabelece normas gerais de licitação e contratação para as Administrações Públicas.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_18.txt", p: "federal/lei_14133_2021.md" },
+      { t: "Lei Federal nº 8.069/1990 (Estatuto da Criança e do Adolescente)", e: "Dispõe sobre a proteção integral à criança e ao adolescente.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_22.txt", p: "federal/lei_8069_1990.md" },
+      { t: "Lei Federal nº 12.852/2013 (Estatuto da Juventude)", e: "Institui o Estatuto da Juventude e dispõe sobre os direitos dos jovens e o Sinajuve.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_25.txt", p: "federal/lei_12852_2013.md" },
+      { t: "Lei Federal nº 13.709/2018 (LGPD)", e: "Lei Geral de Proteção de Dados Pessoais.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito Digital e Proteção de Dados", f: "repositorio_leis_parte_31.txt", p: "federal/lei_13709_2018.md" },
+      { t: "Lei Estadual PE nº 18.139/2023", e: "Dispõe sobre a estrutura e organização do Poder Executivo do Estado de Pernambuco.", es: "Pernambuco", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_88.txt", p: "estadual/pe/lei_18139_2023.md" },
+      { t: "Decreto Federal nº 11.462/2023 (Sistema de Registro de Preços)", e: "Regulamenta o Sistema de Registro de Preços na Lei nº 14.133/2021.", es: "Nacional", k: 5, c: "Decretos e Atos Infralegais", tm: "Direito Administrativo", f: "repositorio_leis_parte_44.txt", p: "federal/decreto_11462_2023.md" },
+      { t: "Resolução CONANDA nº 231/2022", e: "Diretrizes para o processo de escolha dos membros do Conselho Tutelar.", es: "Nacional", k: 6, c: "Normas Reguladoras", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_60.txt", p: "reguladoras/conanda_231_2022.md" },
+      { t: "Súmula Vinculante nº 13 (STF)", e: "Vedação ao nepotismo na Administração Pública direta e indireta.", es: "Nacional", k: 7, c: "Jurisprudência e Súmulas", tm: "Direito Administrativo", f: "repositorio_leis_parte_150.txt", p: "jurisprudencia/sv_13_stf.md" }
+    ];
+
+    let todasNormas = [];
+    let normasFiltradas = [];
+    let grauSelecionado = null;
+    let limiteExibicao = 60;
+
+    // Integração Telegram Mini App
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const badge = document.getElementById("tg-badge");
+        badge.textContent = `Telegram: ${tg.initDataUnsafe.user.first_name}`;
+        badge.classList.remove("hidden");
+      }
+    }
+
+    function normalizarRegistro(item) {
+      return {
+        t: item.t || item.titulo || "Norma sem título",
+        e: item.e || item.ementa || "",
+        es: item.es || item.esfera || "Nacional",
+        k: Number(item.k || item.kelsen || 5),
+        c: item.c || item.classe || "Decretos e Atos Infralegais",
+        tm: item.tm || item.tema || "Direito Administrativo",
+        f: item.f || item.arquivo || "repositorio_leis_parte_1.txt",
+        p: item.p || item.caminho || ""
+      };
+    }
+
+    function popularSelectTemas() {
+      const select = document.getElementById("filtro-tema");
+      const temasUnicos = [...new Set(todasNormas.map(n => n.tm))].sort();
+      select.innerHTML = '<option value="">Todas as Áreas Temáticas (' + temasUnicos.length + ')</option>';
+      temasUnicos.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderizarKelsen(baseParaContagem) {
+      const container = document.getElementById("kelsen-container");
+      container.innerHTML = "";
+      const contagens = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+      baseParaContagem.forEach(n => { if (contagens[n.k] !== undefined) contagens[n.k]++; });
+
+      GRAUS_KELSEN.forEach(g => {
+        const div = document.createElement("div");
+        const ativo = grauSelecionado === g.grau;
+        div.className = `kelsen-step ${g.largura} border ${g.cor} ${ativo ? 'kelsen-active' : ''} rounded-lg px-3 py-2 flex items-center justify-between`;
+        div.innerHTML = `
+          <span class="text-xs font-medium text-slate-100">${g.nome}</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-950/70 text-amber-300 border border-slate-700">
+            ${contagens[g.grau].toLocaleString("pt-BR")}
+          </span>
+        `;
+        div.onclick = () => {
+          grauSelecionado = (grauSelecionado === g.grau) ? null : g.grau;
+          limiteExibicao = 60;
+          aplicarFiltros();
+        };
+        container.appendChild(div);
+      });
+    }
+
+    function aplicarFiltros() {
+      const busca = document.getElementById("filtro-busca").value.trim().toLowerCase();
+      const esfera = document.getElementById("filtro-esfera").value;
+      const tema = document.getElementById("filtro-tema").value;
+
+      const baseSemKelsen = todasNormas.filter(n => {
+        if (esfera && n.es !== esfera) return false;
+        if (tema && n.tm !== tema) return false;
+        if (busca && !n.t.toLowerCase().includes(busca) && !n.e.toLowerCase().includes(busca) && !n.p.toLowerCase().includes(busca)) return false;
+        return true;
+      });
+
+      renderizarKelsen(baseSemKelsen);
+
+      normasFiltradas = grauSelecionado
+        ? baseSemKelsen.filter(n => n.k === grauSelecionado)
+        : baseSemKelsen;
+
+      renderizarLista();
+    }
+
+    function renderizarLista() {
+      const lista = document.getElementById("lista-normas");
+      const contador = document.getElementById("contador-resultados");
+      const btnMais = document.getElementById("btn-carregar-mais");
+
+      const fatia = normasFiltradas.slice(0, limiteExibicao);
+      contador.textContent = `Exibindo ${fatia.length.toLocaleString("pt-BR")} de ${normasFiltradas.length.toLocaleString("pt-BR")} normas`;
+
+      lista.innerHTML = "";
+      if (fatia.length === 0) {
+        lista.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Nenhuma norma encontrada para os filtros selecionados.</div>';
+        btnMais.classList.add("hidden");
+        return;
+      }
+
+      fatia.forEach(n => {
+        const card = document.createElement("article");
+        card.className = "bg-slate-900 border border-slate-800 hover:border-slate-600 rounded-xl p-3.5 transition flex flex-col gap-1.5";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${n.c}</span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">${n.es}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${n.tm}</span>
+          </div>
+          <h3 class="text-sm font-bold text-white leading-snug">${n.t}</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">${n.e}</p>
+          <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 mt-1">
+            <span>📦 Bloco Drive: <code class="text-slate-300">${n.f}</code></span>
+            <button class="text-amber-400 hover:text-amber-300 font-medium" onclick="perguntarSobreNorma('${n.t.replace(/'/g, "\\'")}', '${n.f}')">
+              Consultar norma →
+            </button>
+          </div>
+        `;
+        lista.appendChild(card);
+      });
+
+      if (normasFiltradas.length > limiteExibicao) {
+        btnMais.classList.remove("hidden");
+      } else {
+        btnMais.classList.add("hidden");
+      }
+    }
+
+    function adicionarMensagemChat(remetente, texto, isErro = false) {
+      const box = document.getElementById("chat-mensagens");
+      const div = document.createElement("div");
+      div.className = remetente === "user"
+        ? "bg-amber-600/20 border border-amber-500/40 rounded-lg p-3 text-xs text-white self-end max-w-[90%]"
+        : `bg-slate-800/90 border ${isErro ? 'border-rose-500/50 text-rose-200' : 'border-slate-700 text-slate-200'} rounded-lg p-3 text-xs leading-relaxed whitespace-pre-wrap`;
+      div.textContent = texto;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.perguntarSobreNorma = function(titulo, bloco) {
+      const input = document.getElementById("input-pergunta");
+      input.value = `Analise os principais dispositivos, prazos e obrigações previstos em: ${titulo} (localizada em ${bloco}).`;
+      input.focus();
+    };
+
+    async function consultarGemini(pergunta) {
+      const apiKey = localStorage.getItem("LAGFF_GEMINI_API_KEY");
+      if (!apiKey) {
+        document.getElementById("modal-api").classList.remove("hidden");
+        adicionarMensagemChat("bot", "Configure sua GEMINI_API_KEY antes de enviar consultas.", true);
+        return;
+      }
+
+      const amostraFontes = normasFiltradas.slice(0, 35).map(n =>
+        `- [${n.c} | Esfera: ${n.es} | Tema: ${n.tm}] ${n.t}: ${n.e} (Arquivo: ${n.f})`
+      ).join("\n");
+
+      const systemPrompt = `Você é o Advogado LAGFF, consultor jurídico rigoroso.
+Responda EXCLUSIVAMENTE com base nas normas listadas no contexto fornecido abaixo.
+Regras obrigatórias:
+1. Cite sempre o número exato da norma, a esfera federativa, o grau na Pirâmide de Kelsen e o arquivo bloco ([repositorio_leis_parte_X.txt]).
+2. Se a resposta não estiver lastreada nas normas filtradas fornecidas, declare explicitamente que o dispositivo não consta no recorte atual e oriente o usuário a ajustar os filtros ou consultar o bloco correspondente no Drive. Jamais invente artigos ou normas.`;
+
+      const btn = document.getElementById("btn-enviar");
+      btn.disabled = true;
+      btn.textContent = "Analisando fontes...";
+
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{
+              role: "user",
+              parts: [{ text: `Fontes filtradas no painel (${normasFiltradas.length} normas no recorte; top 35 exibidas):\n${amostraFontes}\n\nPergunta jurídica: ${pergunta}` }]
+            }]
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error?.message || "Erro na API Gemini");
+        const respostaTexto = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sem resposta retornada.";
+        adicionarMensagemChat("bot", respostaTexto);
+      } catch (err) {
+        adicionarMensagemChat("bot", `Erro na consulta: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Consultar Acervo Lastreado";
+      }
+    }
+
+    async function inicializarCatalogo() {
+      const status = document.getElementById("status-catalogo");
+      try {
+        const res = await fetch("./catalogo_leis.json");
+        if (!res.ok) throw new Error("Catálogo externo ainda não gerado");
+        const dados = await res.json();
+        todasNormas = dados.map(normalizarRegistro);
+        status.textContent = `✅ ${todasNormas.length.toLocaleString("pt-BR")} normas carregadas`;
+        status.className = "text-xs px-2.5 py-1 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300";
+      } catch (e) {
+        todasNormas = NORMAS_EXEMPLO.map(normalizarRegistro);
+        status.textContent = `Modo Demonstração (${todasNormas.length} normas)`;
+      }
+      popularSelectTemas();
+      aplicarFiltros();
+    }
+
+    // Eventos UI
+    document.getElementById("filtro-busca").addEventListener("input", () => { limiteExibicao = 60; aplicarFiltros(); });
+    document.getElementById("filtro-esfera").addEventListener("change", () => { limiteExibicao = 60; aplicarFiltros(); });
+    document.getElementById("filtro-tema").addEventListener("change", () => { limiteExibicao = 60; aplicarFiltros(); });
+    document.getElementById("btn-limpar-kelsen").addEventListener("click", () => { grauSelecionado = null; limiteExibicao = 60; aplicarFiltros(); });
+    document.getElementById("btn-carregar-mais").addEventListener("click", () => { limiteExibicao += 60; renderizarLista(); });
+
+    document.getElementById("btn-config-api").addEventListener("click", () => {
+      document.getElementById("input-api-key").value = localStorage.getItem("LAGFF_GEMINI_API_KEY") || "";
+      document.getElementById("modal-api").classList.remove("hidden");
+    });
+    document.getElementById("btn-fechar-modal").addEventListener("click", () => document.getElementById("modal-api").classList.add("hidden"));
+    document.getElementById("btn-salvar-api").addEventListener("click", () => {
+      const val = document.getElementById("input-api-key").value.trim();
+      if (val) localStorage.setItem("LAGFF_GEMINI_API_KEY", val);
+      document.getElementById("modal-api").classList.add("hidden");
+    });
+
+    document.getElementById("input-json").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const dados = JSON.parse(ev.target.result);
+          todasNormas = dados.map(normalizarRegistro);
+          document.getElementById("status-catalogo").textContent = `✅ ${todasNormas.length.toLocaleString("pt-BR")} normas importadas`;
+          popularSelectTemas();
+          aplicarFiltros();
+        } catch (err) {
+          alert("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btn-limpar-chat").addEventListener("click", () => {
+      document.getElementById("chat-mensagens").innerHTML = "";
+    });
+
+    document.getElementById("btn-usar-contexto").addEventListener("click", () => {
+      adicionarMensagemChat("bot", `📌 Recorte ativo fixado no chat: ${normasFiltradas.length.toLocaleString("pt-BR")} normas filtradas prontas para consulta.`);
+    });
+
+    document.getElementById("form-chat").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("input-pergunta");
+      const pergunta = input.value.trim();
+      if (!pergunta) return;
+      adicionarMensagemChat("user", pergunta);
+      input.value = "";
+      consultarGemini(pergunta);
+    });
+
+    inicializarCatalogo();
+  </script>
+</body>
+</html>

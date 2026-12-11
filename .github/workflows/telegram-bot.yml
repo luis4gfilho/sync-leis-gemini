@@ -34,7 +34,9 @@ jobs:
 
       - name: Salvar controle de mensagens lidas (offset)
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add telegram_offset.txt
-          git diff --staged --quiet || (git commit -m "Atualiza offset Telegram" && git push)
+          if [ -f telegram_offset.txt ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add telegram_offset.txt
+            git diff --staged --quiet || (git commit -m "Atualiza offset Telegram" && git push)
+          fi

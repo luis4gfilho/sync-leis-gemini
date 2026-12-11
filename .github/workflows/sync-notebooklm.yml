@@ -1,0 +1,35 @@
+name: Sincronizar Base NotebookLM (2.8MB)
+
+on:
+  schedule:
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync-notebooklm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Liberar espaço em disco no servidor GitHub
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Clonar repositório de automação
+        uses: actions/checkout@v4
+
+      - name: Clonar repositório público ctresb/leis (sem histórico)
+        run: git clone --depth 1 https://github.com/ctresb/leis.git ./leis
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependências
+        run: pip install google-api-python-client google-auth
+
+      - name: Consolidar blocos de 2.8MB e atualizar subpasta NotebookLM
+        env:
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+        run: python sync_notebooklm.py

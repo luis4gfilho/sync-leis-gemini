@@ -1,20 +1,21 @@
 import os
-import re
+import gzip
 import json
 
 REPO_DIR = "./leis"
-OUTPUT_FILE = "catalogo_leis.json"
+MANIFEST_FILE = "catalogo_manifest.json"
 EXTENSOES_VALIDAS = (".md", ".txt", ".json", ".csv", ".html", ".xml")
-MAX_BYTES_BLOCO = 70 * 1024 * 1024
+MAX_BYTES_BLOCO_DRIVE = 70 * 1024 * 1024
+REGISTROS_POR_SHARD = 450000  # ~15-20 MB compactado por arquivo .json.gz
 
 REGRAS_KELSEN = [
-    (1, "Constituição / Emendas", ["emenda constitucional", "constituicao", "constituição", "adct"]),
-    (2, "Tratados Internacionais", ["tratado", "convencao internacional", "convenção internacional", "pacto internacional", "protocolo adicional"]),
-    (3, "Leis Complementares", ["lei complementar", "lc nº", "lc n°", "lc "]),
-    (4, "Leis Ordinárias e MPs", ["lei ordinária", "lei ordinaria", "medida provisória", "medida provisoria", "decreto-lei", "lei nº", "lei n°", "lei federal", "lei estadual", "lei municipal"]),
-    (6, "Normas Reguladoras", ["agência nacional", "agencia nacional", "anvisa", "aneel", "anatel", "anp", "ans", "antt", "ana", "bacen", "cvm", "conanda", "conama", "anpd"]),
-    (7, "Jurisprudência e Súmulas", ["súmula", "sumula", "acórdão", "acordao", "recurso extraordinário", "recurso especial", "adi ", "adpf ", "tema de repercussão"]),
-    (5, "Decretos e Atos Infralegais", ["decreto", "resolução", "resolucao", "portaria", "instrução normativa", "instrucao normativa", "regimento"]),
+    (1, "1. Constituição e Emendas", ["emenda constitucional", "constituicao", "constituição", "adct"]),
+    (2, "2. Tratados Internacionais", ["tratado", "convencao internacional", "convenção internacional", "pacto internacional", "protocolo adicional"]),
+    (3, "3. Leis Complementares", ["lei complementar", "lc nº", "lc n°", "lc "]),
+    (4, "4. Leis Ordinárias e MPs", ["lei ordinária", "lei ordinaria", "medida provisória", "medida provisoria", "decreto-lei", "lei nº", "lei n°", "lei federal", "lei estadual", "lei municipal"]),
+    (6, "6. Normas Reguladoras", ["agência nacional", "agencia nacional", "anvisa", "aneel", "anatel", "anp", "ans", "antt", "ana", "bacen", "cvm", "conanda", "conama", "anpd"]),
+    (7, "7. Jurisprudência e Súmulas", ["súmula", "sumula", "acórdão", "acordao", "recurso extraordinário", "recurso especial", "adi ", "adpf ", "tema de repercussão"]),
+    (5, "5. Decretos e Atos Infralegais", ["decreto", "resolução", "resolucao", "portaria", "instrução normativa", "instrucao normativa", "regimento"]),
 ]
 
 REGRAS_ESFERA = [
@@ -47,38 +48,52 @@ REGRAS_TEMA = [
     ("Direito Empresarial", ["empresarial", "6.404", "falência", "recuperação judicial", "11.101"]),
 ]
 
+ESFERAS_LISTA = ["Nacional", "Pernambuco", "Internacional", "Municipal", "Distrital", "Estadual"]
+TEMAS_LISTA = [t[0] for t in REGRAS_TEMA]
+
 
 def classificar_kelsen(texto_lower):
-    for grau, rotulo, palavras in REGRAS_KELSEN:
+    for grau, _, palavras in REGRAS_KELSEN:
         if any(p in texto_lower for p in palavras):
-            return grau, rotulo
-    return 5, "Decretos e Atos Infralegais"
+            return grau
+    return 5
 
 
-def classificar_esfera(texto_lower):
+def classificar_esfera_idx(texto_lower):
     for esfera, palavras in REGRAS_ESFERA:
         if any(p in texto_lower for p in palavras):
-            return esfera
-    return "Nacional"
+            return ESFERAS_LISTA.index(esfera)
+    return 0
 
 
-def classificar_tema(texto_lower):
-    for tema, palavras in REGRAS_TEMA:
+def classificar_tema_idx(texto_lower):
+    for idx, (_, palavras) in enumerate(REGRAS_TEMA):
         if any(p in texto_lower for p in palavras):
-            return tema
-    return "Direito Administrativo"
+            return idx
+    return 1  # Direito Administrativo
 
 
 def extrair_titulo_ementa(rel_path, conteudo):
-    linhas = [l.strip(" #*=-_\t\r\n") for l in conteudo[:2500].splitlines() if len(l.strip(" #*=-_\t\r\n")) > 8]
-    titulo = linhas[0][:140] if linhas else os.path.basename(rel_path)
-    ementa = " ".join(linhas[1:4])[:260] if len(linhas) > 1 else f"Norma indexada a partir de {rel_path}."
+    linhas = [l.strip(" #*=-_\t\r\n") for l in conteudo[:1500].splitlines() if len(l.strip(" #*=-_\t\r\n")) > 8]
+    titulo = linhas[0][:120] if linhas else os.path.basename(rel_path)
+    ementa = " ".join(linhas[1:3])[:180] if len(linhas) > 1 else rel_path
     return titulo, ementa
 
 
+def salvar_shard(shard_idx, buffer_registros):
+    nome_arquivo = f"catalogo_parte_{shard_idx}.json.gz"
+    with gzip.open(nome_arquivo, "wt", encoding="utf-8", compresslevel=6) as gz:
+        json.dump(buffer_registros, gz, ensure_ascii=False, separators=(",", ":"))
+    tamanho_mb = os.path.getsize(nome_arquivo) / (1024 * 1024)
+    print(f"Shard {nome_arquivo} salvo: {len(buffer_registros)} normas ({tamanho_mb:.2f} MB)")
+    return nome_arquivo
+
+
 def gerar_catalogo():
-    registros = []
-    parte = 1
+    buffer_registros = []
+    shards = []
+    total_normas = 0
+    parte_drive = 1
     bytes_atuais = 0
 
     for root, dirs, files in os.walk(REPO_DIR):
@@ -93,36 +108,40 @@ def gerar_catalogo():
                     conteudo = f.read()
 
                 bloco_bytes = len(f"\n{'='*60}\nARQUIVO: {rel_path}\n{'='*60}\n\n{conteudo}\n".encode("utf-8"))
-                if bytes_atuais + bloco_bytes > MAX_BYTES_BLOCO and bytes_atuais > 0:
-                    parte += 1
+                if bytes_atuais + bloco_bytes > MAX_BYTES_BLOCO_DRIVE and bytes_atuais > 0:
+                    parte_drive += 1
                     bytes_atuais = 0
                 bytes_atuais += bloco_bytes
 
-                amostra_lower = f"{rel_path} {conteudo[:1200]}".lower()
-                grau, classe = classificar_kelsen(amostra_lower)
-                esfera = classificar_esfera(amostra_lower)
-                tema = classificar_tema(amostra_lower)
+                amostra_lower = f"{rel_path} {conteudo[:1000]}".lower()
+                grau = classificar_kelsen(amostra_lower)
+                esfera_idx = classificar_esfera_idx(amostra_lower)
+                tema_idx = classificar_tema_idx(amostra_lower)
                 titulo, ementa = extrair_titulo_ementa(rel_path, conteudo)
 
-                # Chaves compactas para manter 320k+ normas abaixo do teto de 100 MB do GitHub
-                registros.append({
-                    "t": titulo,
-                    "e": ementa,
-                    "es": esfera,
-                    "k": grau,
-                    "c": classe,
-                    "tm": tema,
-                    "f": f"repositorio_leis_parte_{parte}.txt",
-                    "p": rel_path
-                })
+                # Array posicional compacto: [titulo, ementa, esfera_idx, grau_kelsen, tema_idx, parte_drive]
+                buffer_registros.append([titulo, ementa, esfera_idx, grau, tema_idx, parte_drive])
+                total_normas += 1
+
+                if len(buffer_registros) >= REGISTROS_POR_SHARD:
+                    shards.append(salvar_shard(len(shards) + 1, buffer_registros))
+                    buffer_registros = []
             except Exception:
                 pass
 
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as out:
-        json.dump(registros, out, ensure_ascii=False, separators=(",", ":"))
+    if buffer_registros:
+        shards.append(salvar_shard(len(shards) + 1, buffer_registros))
 
-    tamanho_mb = os.path.getsize(OUTPUT_FILE) / (1024 * 1024)
-    print(f"Catálogo gerado com {len(registros)} normas ({tamanho_mb:.2f} MB) em '{OUTPUT_FILE}'.")
+    manifest = {
+        "total": total_normas,
+        "esferas": ESFERAS_LISTA,
+        "temas": TEMAS_LISTA,
+        "shards": shards
+    }
+    with open(MANIFEST_FILE, "w", encoding="utf-8") as mf:
+        json.dump(manifest, mf, ensure_ascii=False, indent=2)
+
+    print(f"Concluído! {total_normas} normas indexadas em {len(shards)} arquivos compactados.")
 
 
 if __name__ == "__main__":

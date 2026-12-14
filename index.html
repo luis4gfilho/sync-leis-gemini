@@ -81,33 +81,45 @@
   <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
     <section class="lg:col-span-8 flex flex-col gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="md:col-span-5">
-          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Busca por Norma, Número ou Ementa</label>
-          <input type="text" id="filtro-busca" placeholder="Ex.: 14.133, ECA, 18.139, Primeira Infância..."
-            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+      <!-- Barra de Filtros Avançados -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-6">
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Busca por Norma, Número ou Ementa</label>
+            <input type="text" id="filtro-busca" placeholder="Ex.: 14.133, ECA, 18.139, Primeira Infância, Moradia..."
+              class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Esfera Federativa</label>
+            <select id="filtro-esfera" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="">Todas as Esferas</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Espécie Normativa</label>
+            <select id="filtro-tipo" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="">Todas as Espécies</option>
+            </select>
+          </div>
         </div>
-        <div class="md:col-span-3">
-          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Esfera Federativa</label>
-          <select id="filtro-esfera" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
-            <option value="">Todas as Esferas</option>
-            <option value="Internacional">Internacional</option>
-            <option value="Nacional">Nacional (Federal)</option>
-            <option value="Estadual">Estadual</option>
-            <option value="Pernambuco">Pernambuco (PE)</option>
-            <option value="Distrital">Distrital (DF)</option>
-            <option value="Municipal">Municipal</option>
-          </select>
-        </div>
-        <div class="md:col-span-4">
-          <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Área Temática</label>
-          <select id="filtro-tema" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
-            <option value="">Todas as Áreas Temáticas</option>
-          </select>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-9">
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Matéria / Área Temática</label>
+            <select id="filtro-tema" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="">Todas as Matérias / Áreas Temáticas</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <button id="btn-reset-filtros" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-medium transition">
+              🔄 Limpar Filtros
+            </button>
+          </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <!-- Pirâmide de Kelsen -->
         <div class="md:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Pirâmide de Kelsen</h2>
@@ -116,6 +128,7 @@
           <div id="kelsen-container" class="flex flex-col gap-1.5"></div>
         </div>
 
+        <!-- Lista de Normas -->
         <div class="md:col-span-7 flex flex-col gap-2.5">
           <div class="flex items-center justify-between px-1">
             <span id="contador-resultados" class="text-xs text-slate-400">0 normas exibidas</span>
@@ -124,7 +137,7 @@
             </button>
           </div>
 
-          <div id="lista-normas" class="flex flex-col gap-2.5 max-h-[68vh] overflow-y-auto pr-1"></div>
+          <div id="lista-normas" class="flex flex-col gap-2.5 max-h-[66vh] overflow-y-auto pr-1"></div>
 
           <button id="btn-carregar-mais" class="hidden w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 font-medium transition">
             Carregar mais normas
@@ -133,13 +146,14 @@
       </div>
     </section>
 
+    <!-- Chat Jurídico Lastreado -->
     <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl flex flex-col h-[78vh] lg:sticky lg:top-20">
       <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
         <div>
           <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
             <span>🏛️</span> Consultor Lastreado nas Fontes
           </h2>
-          <p class="text-[11px] text-slate-400">Respostas restritas às normas filtradas e indexadas</p>
+          <p class="text-[11px] text-slate-400">Respostas restritas às normas filtradas no painel</p>
         </div>
         <button id="btn-limpar-chat" class="text-[11px] text-slate-400 hover:text-white">Limpar</button>
       </div>
@@ -147,7 +161,7 @@
       <div id="chat-mensagens" class="flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 text-sm">
         <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3 text-xs text-slate-300 leading-relaxed">
           <strong class="text-amber-400 block mb-1">Advogado LAGFF pronto.</strong>
-          Filtre as normas pela <strong>Pirâmide de Kelsen</strong>, esfera federativa ou temática e faça sua consulta jurídica. O sistema varre todo o recorte filtrado por palavras-chave e fundamenta a resposta indicando o arquivo bloco (<code class="text-amber-300">repositorio_leis_parte_X.txt</code>) correspondente.
+          Combine os filtros de <strong>Esfera Federativa</strong>, <strong>Matéria</strong>, <strong>Espécie Normativa</strong> e <strong>Pirâmide de Kelsen</strong>. O consultor pesquisará estritamente dentro do recorte filtrado, apontando o bloco (<code class="text-amber-300">repositorio_leis_parte_X.txt</code>) correspondente.
         </div>
       </div>
 
@@ -177,17 +191,9 @@
     const CLASSE_POR_GRAU = Object.fromEntries(GRAUS_KELSEN.map(g => [g.grau, g.nome]));
 
     const NORMAS_EXEMPLO = [
-      { t: "Constituição da República Federativa do Brasil de 1988", e: "Norma fundamental e suprema do ordenamento jurídico brasileiro.", es: "Nacional", k: 1, c: "1. Constituição e Emendas", tm: "Direito Constitucional", f: "repositorio_leis_parte_1.txt" },
-      { t: "Convenção sobre os Direitos da Criança (Decreto nº 99.710/1990)", e: "Promulga a Convenção Internacional sobre os Direitos da Criança da ONU.", es: "Internacional", k: 2, c: "2. Tratados Internacionais", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_4.txt" },
-      { t: "Lei Complementar nº 101/2000 (Lei de Responsabilidade Fiscal)", e: "Estabelece normas de finanças públicas voltadas para a responsabilidade na gestão fiscal.", es: "Nacional", k: 3, c: "3. Leis Complementares", tm: "Direito Financeiro", f: "repositorio_leis_parte_12.txt" },
-      { t: "Lei Federal nº 14.133/2021 (Nova Lei de Licitações e Contratos)", e: "Estabelece normas gerais de licitação e contratação para as Administrações Públicas.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_18.txt" },
-      { t: "Lei Federal nº 8.069/1990 (Estatuto da Criança e do Adolescente)", e: "Dispõe sobre a proteção integral à criança e ao adolescente.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_22.txt" },
-      { t: "Lei Federal nº 12.852/2013 (Estatuto da Juventude)", e: "Institui o Estatuto da Juventude e dispõe sobre os direitos dos jovens e o Sinajuve.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_25.txt" },
-      { t: "Lei Federal nº 13.709/2018 (LGPD)", e: "Lei Geral de Proteção de Dados Pessoais.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Digital e Proteção de Dados", f: "repositorio_leis_parte_31.txt" },
-      { t: "Lei Estadual PE nº 18.139/2023", e: "Dispõe sobre a estrutura e organização do Poder Executivo do Estado de Pernambuco.", es: "Pernambuco", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_88.txt" },
-      { t: "Decreto Federal nº 11.462/2023 (Sistema de Registro de Preços)", e: "Regulamenta o Sistema de Registro de Preços na Lei nº 14.133/2021.", es: "Nacional", k: 5, c: "5. Decretos e Atos Infralegais", tm: "Direito Administrativo", f: "repositorio_leis_parte_44.txt" },
-      { t: "Resolução CONANDA nº 231/2022", e: "Diretrizes para o processo de escolha dos membros do Conselho Tutelar.", es: "Nacional", k: 6, c: "6. Normas Reguladoras", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_60.txt" },
-      { t: "Súmula Vinculante nº 13 (STF)", e: "Vedação ao nepotismo na Administração Pública direta e indireta.", es: "Nacional", k: 7, c: "7. Jurisprudência e Súmulas", tm: "Direito Administrativo", f: "repositorio_leis_parte_150.txt" }
+      { t: "Constituição da República Federativa do Brasil de 1988", e: "Norma fundamental e suprema do ordenamento jurídico brasileiro.", es: "Nacional", k: 1, c: "1. Constituição e Emendas", tm: "Direito Constitucional", tp: "Constituição / Emenda", f: "repositorio_leis_parte_1.txt" },
+      { t: "Lei Federal nº 14.133/2021 (Nova Lei de Licitações e Contratos)", e: "Estabelece normas gerais de licitação e contratação para as Administrações Públicas.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", tp: "Lei Ordinária", f: "repositorio_leis_parte_18.txt" },
+      { t: "Lei Estadual PE nº 18.139/2023", e: "Dispõe sobre a estrutura e organização do Poder Executivo do Estado de Pernambuco.", es: "Pernambuco", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", tp: "Lei Ordinária", f: "repositorio_leis_parte_88.txt" }
     ];
 
     let todasNormas = [];
@@ -206,7 +212,7 @@
       }
     }
 
-    function converterTupla(row, esferas, temas) {
+    function converterTupla(row, esferas, temas, tipos) {
       const k = Number(row[3] || 5);
       return {
         t: row[0] || "Norma sem título",
@@ -215,7 +221,8 @@
         k: k,
         c: CLASSE_POR_GRAU[k] || "5. Decretos e Atos Infralegais",
         tm: temas[row[4]] || "Direito Administrativo",
-        f: `repositorio_leis_parte_${row[5] || 1}.txt`
+        f: `repositorio_leis_parte_${row[5] || 1}.txt`,
+        tp: (tipos && row[6] !== undefined && tipos[row[6]]) ? tipos[row[6]] : "Outro Ato Normativo"
       };
     }
 
@@ -228,19 +235,42 @@
         k: k,
         c: item.c || item.classe || CLASSE_POR_GRAU[k],
         tm: item.tm || item.tema || "Direito Administrativo",
+        tp: item.tp || item.tipo || "Outro Ato Normativo",
         f: item.f || item.arquivo || "repositorio_leis_parte_1.txt"
       };
     }
 
-    function popularSelectTemas() {
-      const select = document.getElementById("filtro-tema");
+    function popularSelects() {
+      const selEsfera = document.getElementById("filtro-esfera");
+      const selTema = document.getElementById("filtro-tema");
+      const selTipo = document.getElementById("filtro-tipo");
+
+      const esferasUnicas = [...new Set(todasNormas.map(n => n.es))].sort();
       const temasUnicos = [...new Set(todasNormas.map(n => n.tm))].sort();
-      select.innerHTML = `<option value="">Todas as Áreas Temáticas (${temasUnicos.length})</option>`;
-      temasUnicos.forEach(t => {
+      const tiposUnicos = [...new Set(todasNormas.map(n => n.tp))].sort();
+
+      selEsfera.innerHTML = `<option value="">Todas as Esferas (${esferasUnicas.length})</option>`;
+      esferasUnicas.forEach(v => {
         const opt = document.createElement("option");
-        opt.value = t;
-        opt.textContent = t;
-        select.appendChild(opt);
+        opt.value = v;
+        opt.textContent = v;
+        selEsfera.appendChild(opt);
+      });
+
+      selTema.innerHTML = `<option value="">Todas as Matérias / Áreas Temáticas (${temasUnicos.length})</option>`;
+      temasUnicos.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        selTema.appendChild(opt);
+      });
+
+      selTipo.innerHTML = `<option value="">Todas as Espécies (${tiposUnicos.length})</option>`;
+      tiposUnicos.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        selTipo.appendChild(opt);
       });
     }
 
@@ -272,15 +302,27 @@
       });
     }
 
+    function normalizarTextoBusca(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
     function aplicarFiltros() {
-      const busca = document.getElementById("filtro-busca").value.trim().toLowerCase();
+      const busca = normalizarTextoBusca(document.getElementById("filtro-busca").value.trim());
       const esfera = document.getElementById("filtro-esfera").value;
       const tema = document.getElementById("filtro-tema").value;
+      const tipo = document.getElementById("filtro-tipo").value;
 
       const baseSemKelsen = todasNormas.filter(n => {
         if (esfera && n.es !== esfera) return false;
         if (tema && n.tm !== tema) return false;
-        if (busca && !n.t.toLowerCase().includes(busca) && !n.e.toLowerCase().includes(busca)) return false;
+        if (tipo && n.tp !== tipo) return false;
+        if (busca) {
+          const alvo = normalizarTextoBusca(`${n.t} ${n.e}`);
+          if (!alvo.includes(busca)) return false;
+        }
         return true;
       });
 
@@ -315,6 +357,7 @@
           <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
             <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${n.c}</span>
             <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">${n.es}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${n.tp}</span>
             <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${n.tm}</span>
           </div>
           <h3 class="text-sm font-bold text-white leading-snug">${n.t}</h3>
@@ -353,13 +396,6 @@
       input.focus();
     };
 
-    function normalizarTextoBusca(str) {
-      return (str || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-    }
-
     async function consultarGemini(pergunta) {
       const apiKey = localStorage.getItem("LAGFF_GEMINI_API_KEY");
       if (!apiKey) {
@@ -368,7 +404,6 @@
         return;
       }
 
-      // Varre TODO o recorte filtrado ranqueando pelas palavras-chave da pergunta (sem acentos)
       const stopwords = new Set([
         "quais", "qual", "sobre", "para", "como", "direito", "direitos",
         "relacao", "estado", "pernambuco", "crianca", "criancas",
@@ -404,13 +439,13 @@
       }
 
       const amostraFontes = normasRelevantes.slice(0, 120).map(n =>
-        `- [${n.c} | Esfera: ${n.es} | Tema: ${n.tm}] ${n.t}: ${n.e} (Arquivo: ${n.f})`
+        `- [${n.c} | ${n.tp} | Esfera: ${n.es} | Matéria: ${n.tm}] ${n.t}: ${n.e} (Arquivo: ${n.f})`
       ).join("\n");
 
       const systemPrompt = `Você é o Advogado LAGFF, consultor jurídico rigoroso.
 Responda EXCLUSIVAMENTE com base nas normas listadas no contexto fornecido abaixo.
 Regras obrigatórias:
-1. Cite sempre o número exato da norma, a esfera federativa, o grau na Pirâmide de Kelsen e o arquivo bloco ([repositorio_leis_parte_X.txt]).
+1. Cite sempre o número exato da norma, a espécie normativa, a esfera federativa, o grau na Pirâmide de Kelsen e o arquivo bloco ([repositorio_leis_parte_X.txt]).
 2. Como o catálogo contém a ementa e o índice dos blocos, sintetize todas as normas pertinentes listadas abaixo e indique em quais blocos ([repositorio_leis_parte_X.txt]) o usuário encontra o texto integral para consulta artigo por artigo no Drive ou no @AdvogadoLAGFFbot.
 3. Se nenhuma das normas fornecidas tratar do tema, declare explicitamente que não houve correspondência no recorte atual. Jamais invente artigos ou normas.`;
 
@@ -467,10 +502,10 @@ Regras obrigatórias:
           status.textContent = `Carregando bloco ${i + 1}/${manifest.shards.length} (${todasNormas.length.toLocaleString("pt-BR")} normas)...`;
           const tuplas = await lerShardGzip(`./${manifest.shards[i]}`);
           for (let j = 0; j < tuplas.length; j++) {
-            todasNormas.push(converterTupla(tuplas[j], manifest.esferas, manifest.temas));
+            todasNormas.push(converterTupla(tuplas[j], manifest.esferas, manifest.temas, manifest.tipos));
           }
           if (i === 0) {
-            popularSelectTemas();
+            popularSelects();
             aplicarFiltros();
           }
         }
@@ -481,14 +516,24 @@ Regras obrigatórias:
         todasNormas = NORMAS_EXEMPLO.map(normalizarObjeto);
         status.textContent = `Modo Demonstração (${todasNormas.length} normas)`;
       }
-      popularSelectTemas();
+      popularSelects();
       aplicarFiltros();
     }
 
     document.getElementById("filtro-busca").addEventListener("input", () => { limiteExibicao = 60; aplicarFiltros(); });
     document.getElementById("filtro-esfera").addEventListener("change", () => { limiteExibicao = 60; aplicarFiltros(); });
     document.getElementById("filtro-tema").addEventListener("change", () => { limiteExibicao = 60; aplicarFiltros(); });
+    document.getElementById("filtro-tipo").addEventListener("change", () => { limiteExibicao = 60; aplicarFiltros(); });
     document.getElementById("btn-limpar-kelsen").addEventListener("click", () => { grauSelecionado = null; limiteExibicao = 60; aplicarFiltros(); });
+    document.getElementById("btn-reset-filtros").addEventListener("click", () => {
+      document.getElementById("filtro-busca").value = "";
+      document.getElementById("filtro-esfera").value = "";
+      document.getElementById("filtro-tema").value = "";
+      document.getElementById("filtro-tipo").value = "";
+      grauSelecionado = null;
+      limiteExibicao = 60;
+      aplicarFiltros();
+    });
     document.getElementById("btn-carregar-mais").addEventListener("click", () => { limiteExibicao += 60; renderizarLista(); });
 
     document.getElementById("btn-config-api").addEventListener("click", () => {
@@ -511,7 +556,7 @@ Regras obrigatórias:
           const dados = JSON.parse(ev.target.result);
           todasNormas = dados.map(normalizarObjeto);
           document.getElementById("status-catalogo").textContent = `✅ ${todasNormas.length.toLocaleString("pt-BR")} normas importadas`;
-          popularSelectTemas();
+          popularSelects();
           aplicarFiltros();
         } catch (err) {
           alert("Arquivo JSON inválido.");

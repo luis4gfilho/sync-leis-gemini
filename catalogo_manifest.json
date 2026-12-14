@@ -3,16 +3,17 @@
   "esferas": [
     "Nacional",
     "Pernambuco",
-    "Internacional",
-    "Municipal",
+    "Estadual (Outros Estados)",
+    "Municipal (Pernambuco)",
+    "Municipal (Outros Municípios)",
     "Distrital",
-    "Estadual"
+    "Internacional"
   ],
   "temas": [
     "Direito da Criança, Adolescente e Juventude",
     "Direito Administrativo",
     "Direito Constitucional",
-    "Direito Financeiro",
+    "Direito Financeiro e Orçamentário",
     "Direito Tributário",
     "Direito Digital e Proteção de Dados",
     "Direito Civil",
@@ -24,10 +25,22 @@
     "Direito Ambiental",
     "Direito Urbanístico",
     "Direito Educacional",
-    "Direito Sanitário e Médico",
+    "Direito Sanitário e Saúde",
     "Direito do Consumidor",
     "Direito Eleitoral",
-    "Direito Empresarial"
+    "Direito Empresarial",
+    "Direitos Humanos e Assistência Social"
+  ],
+  "tipos": [
+    "Constituição / Emenda",
+    "Tratado / Convenção Internacional",
+    "Lei Complementar",
+    "Lei Ordinária",
+    "Medida Provisória / Decreto-Lei",
+    "Decreto",
+    "Resolução / Portaria / IN",
+    "Súmula / Jurisprudência",
+    "Outro Ato Normativo"
   ],
   "shards": [
     "catalogo_parte_1.json.gz",

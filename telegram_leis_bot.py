@@ -104,7 +104,7 @@ Consulta: {pergunta}
 {indice_texto[:28000]}
 """
     resp_rota = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt_roteamento,
     )
     raw_json = resp_rota.text.strip()
@@ -140,7 +140,7 @@ Trechos extraídos do acervo:
 {contexto_final if contexto_final else "Nenhum trecho literal localizado nos arquivos selecionados."}
 """
     resposta = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt_resposta,
     )
     return resposta.text
@@ -180,33 +180,4 @@ def processar_fila_telegram():
 
     novo_offset = offset
     for upd in updates:
-        novo_offset = max(novo_offset, upd["update_id"] + 1)
-        msg = upd.get("message", {})
-        chat_id = str(msg.get("chat", {}).get("id", ""))
-        texto = msg.get("text", "").strip()
-
-        if not texto or chat_id not in ALLOWED_CHAT_IDS:
-            continue
-
-        if texto in ("/start", "/ajuda"):
-            enviar_mensagem_telegram(
-                chat_id,
-                f"⚖️ {BOT_NOME} ativo.\n\n"
-                "Conectado ao acervo legislativo completo (175 blocos • 41 ramos do Direito • 6 esferas federativas).\n"
-                "Envie sua dúvida jurídica indicando, se desejar, a norma ou esfera (Federal, Pernambuco, Municipal, etc.).",
-            )
-            continue
-
-        enviar_mensagem_telegram(chat_id, f"🔍 {BOT_NOME} consultando o acervo legislativo...")
-        try:
-            resposta = responder_consulta_juridica(texto, service, mapa_drive)
-            enviar_mensagem_telegram(chat_id, resposta)
-        except Exception as e:
-            enviar_mensagem_telegram(chat_id, f"⚠️ Erro ao processar consulta no {BOT_NOME}: {e}")
-
-    with open(STATE_FILE, "w") as f:
-        f.write(str(novo_offset))
-
-
-if __name__ == "__main__":
-    processar_fila_telegram()
+        novo_offset = max(novo_

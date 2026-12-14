@@ -9,25 +9,16 @@
   <style>
     :root {
       --bg-primary: #0b1120;
-      --bg-secondary: #111827;
-      --bg-card: #1e293b;
       --accent: #d97706;
       --accent-hover: #f59e0b;
-      --border: #334155;
     }
     body {
       background-color: var(--bg-primary);
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    .kelsen-step {
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-    .kelsen-step:hover {
-      transform: translateX(4px);
-      border-color: var(--accent-hover);
-    }
+    .kelsen-step { transition: all 0.2s ease; cursor: pointer; }
+    .kelsen-step:hover { transform: translateX(4px); border-color: var(--accent-hover); }
     .kelsen-active {
       background: linear-gradient(90deg, rgba(217, 119, 6, 0.25) 0%, rgba(30, 41, 59, 0.95) 100%) !important;
       border-color: #f59e0b !important;
@@ -36,12 +27,10 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Cabeçalho Institucional -->
   <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-3 sticky top-0 z-30 backdrop-blur">
     <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -65,7 +54,7 @@
         </span>
         <label class="cursor-pointer text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition">
           📂 Importar JSON
-          <input type="file" id="input-json" accept=".json" class="hidden" />
+          <input type="file" id="input-json" accept=".json,.gz" class="hidden" />
         </label>
         <button id="btn-config-api" class="text-xs px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-medium transition">
           🔑 Chave Gemini API
@@ -74,12 +63,11 @@
     </div>
   </header>
 
-  <!-- Modal Chave API -->
   <div id="modal-api" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-5 shadow-2xl">
       <h2 class="text-base font-bold text-white mb-1">Configurar Chave da Gemini API</h2>
       <p class="text-xs text-slate-400 mb-4">
-        A chave fica salva exclusivamente no armazenamento local (<code class="text-amber-400">localStorage</code>) do seu navegador para alimentar o chat jurídico lastreado.
+        Salva exclusivamente no <code class="text-amber-400">localStorage</code> do seu navegador para alimentar o chat jurídico lastreado.
       </p>
       <input type="password" id="input-api-key" placeholder="Cole sua GEMINI_API_KEY (AIzaSy...)"
         class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white focus:outline-none focus:border-amber-500 mb-4" />
@@ -90,13 +78,9 @@
     </div>
   </div>
 
-  <!-- Layout Principal -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-    <!-- Coluna Esquerda: Pirâmide de Kelsen + Filtros + Lista de Normas (8 cols) -->
     <section class="lg:col-span-8 flex flex-col gap-4">
-
-      <!-- Barra de Filtros -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3">
         <div class="md:col-span-5">
           <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Busca por Norma, Número ou Ementa</label>
@@ -123,10 +107,7 @@
         </div>
       </div>
 
-      <!-- Pirâmide de Kelsen + Resultados -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-
-        <!-- Pirâmide Interativa (5 cols) -->
         <div class="md:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Pirâmide de Kelsen</h2>
@@ -135,7 +116,6 @@
           <div id="kelsen-container" class="flex flex-col gap-1.5"></div>
         </div>
 
-        <!-- Lista de Normas Filtradas (7 cols) -->
         <div class="md:col-span-7 flex flex-col gap-2.5">
           <div class="flex items-center justify-between px-1">
             <span id="contador-resultados" class="text-xs text-slate-400">0 normas exibidas</span>
@@ -153,7 +133,6 @@
       </div>
     </section>
 
-    <!-- Coluna Direita: Chat Jurídico Estritamente Lastreado (4 cols) -->
     <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl flex flex-col h-[78vh] lg:sticky lg:top-20">
       <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
         <div>
@@ -186,27 +165,29 @@
 
   <script>
     const GRAUS_KELSEN = [
-      { grau: 1, nome: "1. Constituição e Emendas", cor: "border-amber-500/70 bg-amber-950/30", largura: "w-full" },
-      { grau: 2, nome: "2. Tratados Internacionais", cor: "border-orange-500/60 bg-orange-950/20", largura: "w-full" },
-      { grau: 3, nome: "3. Leis Complementares", cor: "border-sky-500/60 bg-sky-950/20", largura: "w-full" },
-      { grau: 4, nome: "4. Leis Ordinárias e MPs", cor: "border-blue-500/60 bg-blue-950/20", largura: "w-full" },
-      { grau: 5, nome: "5. Decretos e Atos Infralegais", cor: "border-teal-500/60 bg-teal-950/20", largura: "w-full" },
-      { grau: 6, nome: "6. Normas Reguladoras", cor: "border-purple-500/60 bg-purple-950/20", largura: "w-full" },
-      { grau: 7, nome: "7. Jurisprudência e Súmulas", cor: "border-rose-500/60 bg-rose-950/20", largura: "w-full" }
+      { grau: 1, nome: "1. Constituição e Emendas", cor: "border-amber-500/70 bg-amber-950/30" },
+      { grau: 2, nome: "2. Tratados Internacionais", cor: "border-orange-500/60 bg-orange-950/20" },
+      { grau: 3, nome: "3. Leis Complementares", cor: "border-sky-500/60 bg-sky-950/20" },
+      { grau: 4, nome: "4. Leis Ordinárias e MPs", cor: "border-blue-500/60 bg-blue-950/20" },
+      { grau: 5, nome: "5. Decretos e Atos Infralegais", cor: "border-teal-500/60 bg-teal-950/20" },
+      { grau: 6, nome: "6. Normas Reguladoras", cor: "border-purple-500/60 bg-purple-950/20" },
+      { grau: 7, nome: "7. Jurisprudência e Súmulas", cor: "border-rose-500/60 bg-rose-950/20" }
     ];
 
+    const CLASSE_POR_GRAU = Object.fromEntries(GRAUS_KELSEN.map(g => [g.grau, g.nome]));
+
     const NORMAS_EXEMPLO = [
-      { t: "Constituição da República Federativa do Brasil de 1988", e: "Norma fundamental e suprema do ordenamento jurídico brasileiro.", es: "Nacional", k: 1, c: "Constituição / Emendas", tm: "Direito Constitucional", f: "repositorio_leis_parte_1.txt", p: "federal/constituicao_1988.md" },
-      { t: "Convenção sobre os Direitos da Criança (Decreto nº 99.710/1990)", e: "Promulga a Convenção Internacional sobre os Direitos da Criança da ONU.", es: "Internacional", k: 2, c: "Tratados Internacionais", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_4.txt", p: "internacional/convencao_crianca.md" },
-      { t: "Lei Complementar nº 101/2000 (Lei de Responsabilidade Fiscal)", e: "Estabelece normas de finanças públicas voltadas para a responsabilidade na gestão fiscal.", es: "Nacional", k: 3, c: "Leis Complementares", tm: "Direito Financeiro", f: "repositorio_leis_parte_12.txt", p: "federal/lc_101_2000.md" },
-      { t: "Lei Federal nº 14.133/2021 (Nova Lei de Licitações e Contratos)", e: "Estabelece normas gerais de licitação e contratação para as Administrações Públicas.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_18.txt", p: "federal/lei_14133_2021.md" },
-      { t: "Lei Federal nº 8.069/1990 (Estatuto da Criança e do Adolescente)", e: "Dispõe sobre a proteção integral à criança e ao adolescente.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_22.txt", p: "federal/lei_8069_1990.md" },
-      { t: "Lei Federal nº 12.852/2013 (Estatuto da Juventude)", e: "Institui o Estatuto da Juventude e dispõe sobre os direitos dos jovens e o Sinajuve.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_25.txt", p: "federal/lei_12852_2013.md" },
-      { t: "Lei Federal nº 13.709/2018 (LGPD)", e: "Lei Geral de Proteção de Dados Pessoais.", es: "Nacional", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito Digital e Proteção de Dados", f: "repositorio_leis_parte_31.txt", p: "federal/lei_13709_2018.md" },
-      { t: "Lei Estadual PE nº 18.139/2023", e: "Dispõe sobre a estrutura e organização do Poder Executivo do Estado de Pernambuco.", es: "Pernambuco", k: 4, c: "Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_88.txt", p: "estadual/pe/lei_18139_2023.md" },
-      { t: "Decreto Federal nº 11.462/2023 (Sistema de Registro de Preços)", e: "Regulamenta o Sistema de Registro de Preços na Lei nº 14.133/2021.", es: "Nacional", k: 5, c: "Decretos e Atos Infralegais", tm: "Direito Administrativo", f: "repositorio_leis_parte_44.txt", p: "federal/decreto_11462_2023.md" },
-      { t: "Resolução CONANDA nº 231/2022", e: "Diretrizes para o processo de escolha dos membros do Conselho Tutelar.", es: "Nacional", k: 6, c: "Normas Reguladoras", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_60.txt", p: "reguladoras/conanda_231_2022.md" },
-      { t: "Súmula Vinculante nº 13 (STF)", e: "Vedação ao nepotismo na Administração Pública direta e indireta.", es: "Nacional", k: 7, c: "Jurisprudência e Súmulas", tm: "Direito Administrativo", f: "repositorio_leis_parte_150.txt", p: "jurisprudencia/sv_13_stf.md" }
+      { t: "Constituição da República Federativa do Brasil de 1988", e: "Norma fundamental e suprema do ordenamento jurídico brasileiro.", es: "Nacional", k: 1, c: "1. Constituição e Emendas", tm: "Direito Constitucional", f: "repositorio_leis_parte_1.txt" },
+      { t: "Convenção sobre os Direitos da Criança (Decreto nº 99.710/1990)", e: "Promulga a Convenção Internacional sobre os Direitos da Criança da ONU.", es: "Internacional", k: 2, c: "2. Tratados Internacionais", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_4.txt" },
+      { t: "Lei Complementar nº 101/2000 (Lei de Responsabilidade Fiscal)", e: "Estabelece normas de finanças públicas voltadas para a responsabilidade na gestão fiscal.", es: "Nacional", k: 3, c: "3. Leis Complementares", tm: "Direito Financeiro", f: "repositorio_leis_parte_12.txt" },
+      { t: "Lei Federal nº 14.133/2021 (Nova Lei de Licitações e Contratos)", e: "Estabelece normas gerais de licitação e contratação para as Administrações Públicas.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_18.txt" },
+      { t: "Lei Federal nº 8.069/1990 (Estatuto da Criança e do Adolescente)", e: "Dispõe sobre a proteção integral à criança e ao adolescente.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_22.txt" },
+      { t: "Lei Federal nº 12.852/2013 (Estatuto da Juventude)", e: "Institui o Estatuto da Juventude e dispõe sobre os direitos dos jovens e o Sinajuve.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_25.txt" },
+      { t: "Lei Federal nº 13.709/2018 (LGPD)", e: "Lei Geral de Proteção de Dados Pessoais.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Digital e Proteção de Dados", f: "repositorio_leis_parte_31.txt" },
+      { t: "Lei Estadual PE nº 18.139/2023", e: "Dispõe sobre a estrutura e organização do Poder Executivo do Estado de Pernambuco.", es: "Pernambuco", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", f: "repositorio_leis_parte_88.txt" },
+      { t: "Decreto Federal nº 11.462/2023 (Sistema de Registro de Preços)", e: "Regulamenta o Sistema de Registro de Preços na Lei nº 14.133/2021.", es: "Nacional", k: 5, c: "5. Decretos e Atos Infralegais", tm: "Direito Administrativo", f: "repositorio_leis_parte_44.txt" },
+      { t: "Resolução CONANDA nº 231/2022", e: "Diretrizes para o processo de escolha dos membros do Conselho Tutelar.", es: "Nacional", k: 6, c: "6. Normas Reguladoras", tm: "Direito da Criança, Adolescente e Juventude", f: "repositorio_leis_parte_60.txt" },
+      { t: "Súmula Vinculante nº 13 (STF)", e: "Vedação ao nepotismo na Administração Pública direta e indireta.", es: "Nacional", k: 7, c: "7. Jurisprudência e Súmulas", tm: "Direito Administrativo", f: "repositorio_leis_parte_150.txt" }
     ];
 
     let todasNormas = [];
@@ -214,7 +195,6 @@
     let grauSelecionado = null;
     let limiteExibicao = 60;
 
-    // Integração Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp) {
       const tg = window.Telegram.WebApp;
       tg.ready();
@@ -226,23 +206,36 @@
       }
     }
 
-    function normalizarRegistro(item) {
+    function converterTupla(row, esferas, temas) {
+      const k = Number(row[3] || 5);
+      return {
+        t: row[0] || "Norma sem título",
+        e: row[1] || "",
+        es: esferas[row[2]] || "Nacional",
+        k: k,
+        c: CLASSE_POR_GRAU[k] || "5. Decretos e Atos Infralegais",
+        tm: temas[row[4]] || "Direito Administrativo",
+        f: `repositorio_leis_parte_${row[5] || 1}.txt`
+      };
+    }
+
+    function normalizarObjeto(item) {
+      const k = Number(item.k || item.kelsen || 5);
       return {
         t: item.t || item.titulo || "Norma sem título",
         e: item.e || item.ementa || "",
         es: item.es || item.esfera || "Nacional",
-        k: Number(item.k || item.kelsen || 5),
-        c: item.c || item.classe || "Decretos e Atos Infralegais",
+        k: k,
+        c: item.c || item.classe || CLASSE_POR_GRAU[k],
         tm: item.tm || item.tema || "Direito Administrativo",
-        f: item.f || item.arquivo || "repositorio_leis_parte_1.txt",
-        p: item.p || item.caminho || ""
+        f: item.f || item.arquivo || "repositorio_leis_parte_1.txt"
       };
     }
 
     function popularSelectTemas() {
       const select = document.getElementById("filtro-tema");
       const temasUnicos = [...new Set(todasNormas.map(n => n.tm))].sort();
-      select.innerHTML = '<option value="">Todas as Áreas Temáticas (' + temasUnicos.length + ')</option>';
+      select.innerHTML = `<option value="">Todas as Áreas Temáticas (${temasUnicos.length})</option>`;
       temasUnicos.forEach(t => {
         const opt = document.createElement("option");
         opt.value = t;
@@ -255,12 +248,15 @@
       const container = document.getElementById("kelsen-container");
       container.innerHTML = "";
       const contagens = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
-      baseParaContagem.forEach(n => { if (contagens[n.k] !== undefined) contagens[n.k]++; });
+      for (let i = 0; i < baseParaContagem.length; i++) {
+        const k = baseParaContagem[i].k;
+        if (contagens[k] !== undefined) contagens[k]++;
+      }
 
       GRAUS_KELSEN.forEach(g => {
         const div = document.createElement("div");
         const ativo = grauSelecionado === g.grau;
-        div.className = `kelsen-step ${g.largura} border ${g.cor} ${ativo ? 'kelsen-active' : ''} rounded-lg px-3 py-2 flex items-center justify-between`;
+        div.className = `kelsen-step w-full border ${g.cor} ${ativo ? 'kelsen-active' : ''} rounded-lg px-3 py-2 flex items-center justify-between`;
         div.innerHTML = `
           <span class="text-xs font-medium text-slate-100">${g.nome}</span>
           <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-950/70 text-amber-300 border border-slate-700">
@@ -284,7 +280,7 @@
       const baseSemKelsen = todasNormas.filter(n => {
         if (esfera && n.es !== esfera) return false;
         if (tema && n.tm !== tema) return false;
-        if (busca && !n.t.toLowerCase().includes(busca) && !n.e.toLowerCase().includes(busca) && !n.p.toLowerCase().includes(busca)) return false;
+        if (busca && !n.t.toLowerCase().includes(busca) && !n.e.toLowerCase().includes(busca)) return false;
         return true;
       });
 
@@ -403,24 +399,45 @@ Regras obrigatórias:
       }
     }
 
+    async function lerShardGzip(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Falha ao baixar ${url}`);
+      const ds = new DecompressionStream("gzip");
+      const decompressedStream = res.body.pipeThrough(ds);
+      const text = await new Response(decompressedStream).text();
+      return JSON.parse(text);
+    }
+
     async function inicializarCatalogo() {
       const status = document.getElementById("status-catalogo");
       try {
-        const res = await fetch("./catalogo_leis.json");
-        if (!res.ok) throw new Error("Catálogo externo ainda não gerado");
-        const dados = await res.json();
-        todasNormas = dados.map(normalizarRegistro);
+        const resManifest = await fetch("./catalogo_manifest.json");
+        if (!resManifest.ok) throw new Error("Manifesto não encontrado");
+        const manifest = await resManifest.json();
+
+        todasNormas = [];
+        for (let i = 0; i < manifest.shards.length; i++) {
+          status.textContent = `Carregando bloco ${i + 1}/${manifest.shards.length} (${todasNormas.length.toLocaleString("pt-BR")} normas)...`;
+          const tuplas = await lerShardGzip(`./${manifest.shards[i]}`);
+          for (let j = 0; j < tuplas.length; j++) {
+            todasNormas.push(converterTupla(tuplas[j], manifest.esferas, manifest.temas));
+          }
+          if (i === 0) {
+            popularSelectTemas();
+            aplicarFiltros();
+          }
+        }
+
         status.textContent = `✅ ${todasNormas.length.toLocaleString("pt-BR")} normas carregadas`;
         status.className = "text-xs px-2.5 py-1 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300";
       } catch (e) {
-        todasNormas = NORMAS_EXEMPLO.map(normalizarRegistro);
+        todasNormas = NORMAS_EXEMPLO.map(normalizarObjeto);
         status.textContent = `Modo Demonstração (${todasNormas.length} normas)`;
       }
       popularSelectTemas();
       aplicarFiltros();
     }
 
-    // Eventos UI
     document.getElementById("filtro-busca").addEventListener("input", () => { limiteExibicao = 60; aplicarFiltros(); });
     document.getElementById("filtro-esfera").addEventListener("change", () => { limiteExibicao = 60; aplicarFiltros(); });
     document.getElementById("filtro-tema").addEventListener("change", () => { limiteExibicao = 60; aplicarFiltros(); });
@@ -445,7 +462,7 @@ Regras obrigatórias:
       reader.onload = (ev) => {
         try {
           const dados = JSON.parse(ev.target.result);
-          todasNormas = dados.map(normalizarRegistro);
+          todasNormas = dados.map(normalizarObjeto);
           document.getElementById("status-catalogo").textContent = `✅ ${todasNormas.length.toLocaleString("pt-BR")} normas importadas`;
           popularSelectTemas();
           aplicarFiltros();

@@ -1,0 +1,38 @@
+{
+  "total": 1411061,
+  "esferas": [
+    "Nacional",
+    "Pernambuco",
+    "Internacional",
+    "Municipal",
+    "Distrital",
+    "Estadual"
+  ],
+  "temas": [
+    "Direito da Criança, Adolescente e Juventude",
+    "Direito Administrativo",
+    "Direito Constitucional",
+    "Direito Financeiro",
+    "Direito Tributário",
+    "Direito Digital e Proteção de Dados",
+    "Direito Civil",
+    "Direito Processual Civil",
+    "Direito Penal",
+    "Direito Processual Penal",
+    "Direito do Trabalho",
+    "Direito Previdenciário",
+    "Direito Ambiental",
+    "Direito Urbanístico",
+    "Direito Educacional",
+    "Direito Sanitário e Médico",
+    "Direito do Consumidor",
+    "Direito Eleitoral",
+    "Direito Empresarial"
+  ],
+  "shards": [
+    "catalogo_parte_1.json.gz",
+    "catalogo_parte_2.json.gz",
+    "catalogo_parte_3.json.gz",
+    "catalogo_parte_4.json.gz"
+  ]
+}

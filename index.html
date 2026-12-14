@@ -44,7 +44,7 @@
               Telegram Mini App
             </span>
           </div>
-          <p class="text-xs text-slate-400">Painel Legislativo Hierárquico (Pirâmide de Kelsen) & Consultor Lastreado</p>
+          <p class="text-xs text-slate-400">Painel Legislativo Hierárquico (Pirâmide de Kelsen) & Consultor Federativo</p>
         </div>
       </div>
 
@@ -67,7 +67,7 @@
     <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-5 shadow-2xl">
       <h2 class="text-base font-bold text-white mb-1">Configurar Chave da Gemini API</h2>
       <p class="text-xs text-slate-400 mb-4">
-        Salva exclusivamente no <code class="text-amber-400">localStorage</code> do seu navegador para alimentar o chat jurídico lastreado.
+        Salva exclusivamente no <code class="text-amber-400">localStorage</code> do seu navegador para alimentar o chat jurídico.
       </p>
       <input type="password" id="input-api-key" placeholder="Cole sua GEMINI_API_KEY (AIzaSy...)"
         class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm text-white focus:outline-none focus:border-amber-500 mb-4" />
@@ -81,11 +81,10 @@
   <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
     <section class="lg:col-span-8 flex flex-col gap-4">
-      <!-- Barra de Filtros Avançados -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div class="md:col-span-6">
-            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Busca por Norma, Número ou Ementa</label>
+            <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Pesquisa Manual na Lista (Norma, Número ou Ementa)</label>
             <input type="text" id="filtro-busca" placeholder="Ex.: 14.133, ECA, 18.139, Primeira Infância, Moradia..."
               class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
           </div>
@@ -119,7 +118,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-        <!-- Pirâmide de Kelsen -->
         <div class="md:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Pirâmide de Kelsen</h2>
@@ -128,12 +126,11 @@
           <div id="kelsen-container" class="flex flex-col gap-1.5"></div>
         </div>
 
-        <!-- Lista de Normas -->
         <div class="md:col-span-7 flex flex-col gap-2.5">
           <div class="flex items-center justify-between px-1">
             <span id="contador-resultados" class="text-xs text-slate-400">0 normas exibidas</span>
-            <button id="btn-usar-contexto" class="text-[11px] px-2.5 py-1 rounded bg-amber-600/20 border border-amber-500/40 text-amber-300 hover:bg-amber-600/30 transition">
-              📌 Fixar seleção no Chat
+            <button id="btn-usar-contexto" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 hover:border-amber-500/40 hover:text-amber-300 transition">
+              📌 Modo Chat: Acervo Integral (Auto)
             </button>
           </div>
 
@@ -146,31 +143,30 @@
       </div>
     </section>
 
-    <!-- Chat Jurídico Lastreado -->
     <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl flex flex-col h-[78vh] lg:sticky lg:top-20">
       <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
         <div>
           <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
-            <span>🏛️</span> Consultor Lastreado nas Fontes
+            <span>🏛️</span> Consultor Jurídico Federativo
           </h2>
-          <p class="text-[11px] text-slate-400">Respostas restritas às normas filtradas no painel</p>
+          <p class="text-[11px] text-slate-400">Varredura automática em todo o acervo + cascata territorial</p>
         </div>
         <button id="btn-limpar-chat" class="text-[11px] text-slate-400 hover:text-white">Limpar</button>
       </div>
 
       <div id="chat-mensagens" class="flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 text-sm">
         <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3 text-xs text-slate-300 leading-relaxed">
-          <strong class="text-amber-400 block mb-1">Advogado LAGFF pronto.</strong>
-          Combine os filtros de <strong>Esfera Federativa</strong>, <strong>Matéria</strong>, <strong>Espécie Normativa</strong> e <strong>Pirâmide de Kelsen</strong>. O consultor pesquisará estritamente dentro do recorte filtrado, apontando o bloco (<code class="text-amber-300">repositorio_leis_parte_X.txt</code>) correspondente.
+          <strong class="text-amber-400 block mb-1">Advogado LAGFF pronto (Busca Federativa Automática).</strong>
+          Não é necessário preencher filtros antes de perguntar. Ao citar <strong>Recife</strong> ou <strong>Pernambuco</strong>, o sistema cruza automaticamente as normas municipais, estaduais, nacionais e internacionais com os sinônimos da matéria consultada.
         </div>
       </div>
 
       <form id="form-chat" class="p-3 border-t border-slate-800 flex flex-col gap-2">
-        <textarea id="input-pergunta" rows="2" placeholder="Digite sua consulta jurídica baseada nas normas filtradas..."
+        <textarea id="input-pergunta" rows="2" placeholder="Ex.: Quais os direitos das crianças e adolescentes com relação à moradia em Recife?"
           class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 resize-none"></textarea>
         <button type="submit" id="btn-enviar"
           class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition">
-          Consultar Acervo Lastreado
+          Consultar Acervo Completo
         </button>
       </form>
     </aside>
@@ -190,9 +186,49 @@
 
     const CLASSE_POR_GRAU = Object.fromEntries(GRAUS_KELSEN.map(g => [g.grau, g.nome]));
 
+    // Dicionário de sinônimos e correlatos jurídicos para expansão automática no chat
+    const EXPANSAO_SINONIMOS = [
+      {
+        gatilhos: ["crianca", "criancas", "adolescente", "adolescentes", "infancia", "juventude", "jovem", "jovens", "eca", "menor"],
+        correlatos: ["crianca", "adolescente", "eca", "8.069", "infancia", "juventude", "12.852", "primeira infancia", "13.257", "conselho tutelar", "socioeducativo", "sinase"]
+      },
+      {
+        gatilhos: ["moradia", "habitacao", "habitacional", "casa", "residencia", "teto", "aluguel", "reurb", "fundiaria"],
+        correlatos: ["moradia", "habitacao", "habitacional", "aluguel social", "reurb", "13.465", "regularizacao fundiaria", "residencia", "domicilio", "acolhimento institucional", "abrigo", "estatuto da cidade", "10.257"]
+      },
+      {
+        gatilhos: ["saude", "medico", "medica", "hospital", "hospitalar", "sus", "vacina", "vacinacao", "deficiencia", "autismo", "tea"],
+        correlatos: ["saude", "sus", "8.080", "sanitario", "hospitalar", "atendimento medico", "pediatria", "materno", "vacinacao", "pessoa com deficiencia", "13.146", "autismo", "12.764"]
+      },
+      {
+        gatilhos: ["educacao", "escola", "escolar", "ensino", "creche", "alfabetizacao", "aluno", "estudante", "fundeb"],
+        correlatos: ["educacao", "ensino", "escola", "escolar", "creche", "ldb", "9.394", "fundeb", "14.113", "educacao infantil", "alfabetizacao", "aprendizagem"]
+      },
+      {
+        gatilhos: ["licitacao", "licitacoes", "contrato", "contratos", "pregao", "dispensa", "inexigibilidade"],
+        correlatos: ["licitacao", "14.133", "8.666", "contrato administrativo", "pregao", "dispensa", "inexigibilidade", "registro de precos"]
+      },
+      {
+        gatilhos: ["convenio", "convenios", "parceria", "parcerias", "osc", "termo de fomento", "termo de colaboracao", "mrosc"],
+        correlatos: ["convenio", "13.019", "mrosc", "termo de fomento", "termo de colaboracao", "transferencia voluntaria", "prestacao de contas"]
+      },
+      {
+        gatilhos: ["assistencia social", "vulnerabilidade", "bolsa", "beneficio", "suas", "loas", "cras", "creas"],
+        correlatos: ["assistencia social", "loas", "8.742", "suas", "cras", "creas", "vulnerabilidade", "protecao social"]
+      }
+    ];
+
+    const MUNICIPIOS_PE_LISTA = [
+      "recife", "jaboatao", "olinda", "caruaru", "petrolina", "paulista",
+      "cabo de santo agostinho", "camaragibe", "garanhuns", "vitoria de santo antao",
+      "igarassu", "sao lourenco da mata", "abreu e lima", "ipojuca", "santa cruz do capibaribe",
+      "serra talhada", "araripina", "gravata", "carpina", "goiana", "belo jardim",
+      "arcoverde", "ouricuri", "escada", "pesqueira", "surubim", "palmares", "joao alfredo"
+    ];
+
     const NORMAS_EXEMPLO = [
-      { t: "Constituição da República Federativa do Brasil de 1988", e: "Norma fundamental e suprema do ordenamento jurídico brasileiro.", es: "Nacional", k: 1, c: "1. Constituição e Emendas", tm: "Direito Constitucional", tp: "Constituição / Emenda", f: "repositorio_leis_parte_1.txt" },
-      { t: "Lei Federal nº 14.133/2021 (Nova Lei de Licitações e Contratos)", e: "Estabelece normas gerais de licitação e contratação para as Administrações Públicas.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", tp: "Lei Ordinária", f: "repositorio_leis_parte_18.txt" },
+      { t: "Constituição da República Federativa do Brasil de 1988", e: "Art. 6º e Art. 227: Direitos sociais à educação, saúde, moradia e proteção integral à criança e ao adolescente.", es: "Nacional", k: 1, c: "1. Constituição e Emendas", tm: "Direito Constitucional", tp: "Constituição / Emenda", f: "repositorio_leis_parte_1.txt" },
+      { t: "Lei Federal nº 8.069/1990 (Estatuto da Criança e do Adolescente - ECA)", e: "Dispõe sobre a proteção integral, direito à vida, saúde, educação e convivência familiar e comunitária.", es: "Nacional", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito da Criança, Adolescente e Juventude", tp: "Lei Ordinária", f: "repositorio_leis_parte_22.txt" },
       { t: "Lei Estadual PE nº 18.139/2023", e: "Dispõe sobre a estrutura e organização do Poder Executivo do Estado de Pernambuco.", es: "Pernambuco", k: 4, c: "4. Leis Ordinárias e MPs", tm: "Direito Administrativo", tp: "Lei Ordinária", f: "repositorio_leis_parte_88.txt" }
     ];
 
@@ -200,6 +236,7 @@
     let normasFiltradas = [];
     let grauSelecionado = null;
     let limiteExibicao = 60;
+    let restringirChatAoFiltroVisual = false;
 
     if (window.Telegram && window.Telegram.WebApp) {
       const tg = window.Telegram.WebApp;
@@ -396,6 +433,138 @@
       input.focus();
     };
 
+    // Constrói grupos de sinônimos e identifica a cascata territorial aplicável
+    function analisarIntencaoJuridica(perguntaNorm) {
+      const stopwords = new Set([
+        "quais", "qual", "sobre", "para", "como", "direito", "direitos",
+        "relacao", "norma", "normas", "previsto", "previstos", "preve",
+        "dispoe", "acerca", "entre", "pelos", "pelas", "estado", "municipio",
+        "cidade", "brasil", "federal", "estadual", "municipal", "internacional"
+      ]);
+
+      const municipioDetectado = MUNICIPIOS_PE_LISTA.find(m => perguntaNorm.includes(m)) || null;
+      const citaPernambuco = perguntaNorm.includes("pernambuco") || Boolean(municipioDetectado);
+
+      // Define as esferas permitidas na interseção federativa
+      let esferasPermitidas;
+      let descricaoCascata;
+      if (municipioDetectado) {
+        esferasPermitidas = new Set(["Municipal (Pernambuco)", "Pernambuco", "Nacional", "Internacional"]);
+        descricaoCascata = `Cascata Territorial: Municipal (${municipioDetectado.toUpperCase()}/PE) + Estadual (Pernambuco) + Nacional (Brasil) + Internacional`;
+      } else if (citaPernambuco) {
+        esferasPermitidas = new Set(["Pernambuco", "Nacional", "Internacional"]);
+        descricaoCascata = `Cascata Territorial: Estadual (Pernambuco) + Nacional (Brasil) + Internacional`;
+      } else {
+        esferasPermitidas = new Set(["Nacional", "Internacional", "Pernambuco"]);
+        descricaoCascata = `Cascata Territorial Padrão: Nacional (Brasil) + Internacional + Estadual (Pernambuco)`;
+      }
+
+      // Agrupa termos e sinônimos por eixo temático da pergunta
+      const gruposTematicos = [];
+      const palavrasUsadas = new Set();
+
+      EXPANSAO_SINONIMOS.forEach(grupo => {
+        if (grupo.gatilhos.some(g => perguntaNorm.includes(g))) {
+          gruposTematicos.push(grupo.correlatos);
+          grupo.gatilhos.forEach(g => palavrasUsadas.add(g));
+        }
+      });
+
+      const tokensLivres = perguntaNorm
+        .replace(/[^a-z0-9.\s]/g, " ")
+        .split(/\s+/)
+        .filter(p => p.length > 3 && !stopwords.has(p) && !palavrasUsadas.has(p) && p !== municipioDetectado && p !== "pernambuco");
+
+      tokensLivres.forEach(t => gruposTematicos.push([t]));
+
+      return { municipioDetectado, citaPernambuco, esferasPermitidas, descricaoCascata, gruposTematicos };
+    }
+
+    function buscarIntersecaoFederativa(baseNormas, pergunta) {
+      const perguntaNorm = normalizarTextoBusca(pergunta);
+      const { municipioDetectado, esferasPermitidas, descricaoCascata, gruposTematicos } = analisarIntencaoJuridica(perguntaNorm);
+
+      // Baldes por esfera para garantir equilíbrio hierárquico na resposta
+      const baldes = {
+        municipal: [],
+        estadual: [],
+        nacional: [],
+        internacional: [],
+        outros: []
+      };
+
+      for (let i = 0; i < baseNormas.length; i++) {
+        const n = baseNormas[i];
+        if (!restringirChatAoFiltroVisual && !esferasPermitidas.has(n.es)) {
+          continue;
+        }
+
+        const textoAlvo = normalizarTextoBusca(`${n.t} ${n.e} ${n.tm}`);
+
+        // Se citou um município específico (ex: Recife), filtra normas municipais daquele município
+        if (municipioDetectado && n.es === "Municipal (Pernambuco)") {
+          if (!textoAlvo.includes(municipioDetectado)) {
+            continue;
+          }
+        }
+
+        let gruposAtendidos = 0;
+        let ocorrenciasTotais = 0;
+
+        for (let g = 0; g < gruposTematicos.length; g++) {
+          const sinonimos = gruposTematicos[g];
+          let bateuGrupo = false;
+          for (let s = 0; s < sinonimos.length; s++) {
+            if (textoAlvo.includes(sinonimos[s])) {
+              bateuGrupo = true;
+              ocorrenciasTotais++;
+            }
+          }
+          if (bateuGrupo) gruposAtendidos++;
+        }
+
+        if (gruposTematicos.length > 0 && gruposAtendidos === 0) {
+          continue;
+        }
+
+        // Pontuação prioriza interseção simultânea de eixos (ex: Criança + Moradia) e hierarquia de Kelsen
+        const score = (gruposAtendidos * 10) + ocorrenciasTotais + (8 - n.k);
+        const registro = { norma: n, score, gruposAtendidos };
+
+        if (n.es.startsWith("Municipal")) baldes.municipal.push(registro);
+        else if (n.es === "Pernambuco" || n.es.startsWith("Estadual")) baldes.estadual.push(registro);
+        else if (n.es === "Nacional") baldes.nacional.push(registro);
+        else if (n.es === "Internacional") baldes.internacional.push(registro);
+        else baldes.outros.push(registro);
+      }
+
+      const ordenarPorScore = (arr) => arr.sort((a, b) => b.score - a.score);
+      ordenarPorScore(baldes.municipal);
+      ordenarPorScore(baldes.estadual);
+      ordenarPorScore(baldes.nacional);
+      ordenarPorScore(baldes.internacional);
+      ordenarPorScore(baldes.outros);
+
+      const selecionadas = [
+        ...baldes.municipal.slice(0, 35).map(x => x.norma),
+        ...baldes.estadual.slice(0, 35).map(x => x.norma),
+        ...baldes.nacional.slice(0, 35).map(x => x.norma),
+        ...baldes.internacional.slice(0, 15).map(x => x.norma),
+        ...baldes.outros.slice(0, 10).map(x => x.norma)
+      ];
+
+      return {
+        selecionadas,
+        descricaoCascata,
+        contagemPorEsfera: {
+          municipal: baldes.municipal.length,
+          estadual: baldes.estadual.length,
+          nacional: baldes.nacional.length,
+          internacional: baldes.internacional.length
+        }
+      };
+    }
+
     async function consultarGemini(pergunta) {
       const apiKey = localStorage.getItem("LAGFF_GEMINI_API_KEY");
       if (!apiKey) {
@@ -404,59 +573,37 @@
         return;
       }
 
-      const stopwords = new Set([
-        "quais", "qual", "sobre", "para", "como", "direito", "direitos",
-        "relacao", "estado", "pernambuco", "crianca", "criancas",
-        "adolescente", "adolescentes", "norma", "normas", "previsto",
-        "previstos", "preve", "dispoe", "acerca", "entre", "pelos", "pelas"
-      ]);
-      const termosPergunta = normalizarTextoBusca(pergunta)
-        .replace(/[^a-z0-9.\s]/g, " ")
-        .split(/\s+/)
-        .filter(p => p.length > 3 && !stopwords.has(p));
+      const baseConsulta = restringirChatAoFiltroVisual ? normasFiltradas : todasNormas;
+      const btn = document.getElementById("btn-enviar");
+      btn.disabled = true;
+      btn.textContent = "Cruzando esferas e sinônimos...";
 
-      let normasRelevantes = normasFiltradas;
-      let houveFiltroSemantico = false;
+      const resultado = buscarIntersecaoFederativa(baseConsulta, pergunta);
+      const { selecionadas, descricaoCascata, contagemPorEsfera } = resultado;
 
-      if (termosPergunta.length > 0) {
-        const pontuadas = [];
-        for (let i = 0; i < normasFiltradas.length; i++) {
-          const n = normasFiltradas[i];
-          const textoBusca = normalizarTextoBusca(`${n.t} ${n.e}`);
-          let pontos = 0;
-          for (let j = 0; j < termosPergunta.length; j++) {
-            if (textoBusca.includes(termosPergunta[j])) pontos++;
-          }
-          if (pontos > 0) {
-            pontuadas.push({ norma: n, pontos });
-          }
-        }
-        if (pontuadas.length > 0) {
-          pontuadas.sort((a, b) => b.pontos - a.pontos);
-          normasRelevantes = pontuadas.map(item => item.norma);
-          houveFiltroSemantico = true;
-        }
-      }
-
-      const amostraFontes = normasRelevantes.slice(0, 120).map(n =>
+      const amostraFontes = selecionadas.map(n =>
         `- [${n.c} | ${n.tp} | Esfera: ${n.es} | Matéria: ${n.tm}] ${n.t}: ${n.e} (Arquivo: ${n.f})`
       ).join("\n");
 
-      const systemPrompt = `Você é o Advogado LAGFF, consultor jurídico rigoroso.
+      const systemPrompt = `Você é o Advogado LAGFF, consultor jurídico especialista no ordenamento jurídico multinível brasileiro (Municipal, Estadual/PE, Nacional e Internacional).
 Responda EXCLUSIVAMENTE com base nas normas listadas no contexto fornecido abaixo.
-Regras obrigatórias:
-1. Cite sempre o número exato da norma, a espécie normativa, a esfera federativa, o grau na Pirâmide de Kelsen e o arquivo bloco ([repositorio_leis_parte_X.txt]).
-2. Como o catálogo contém a ementa e o índice dos blocos, sintetize todas as normas pertinentes listadas abaixo e indique em quais blocos ([repositorio_leis_parte_X.txt]) o usuário encontra o texto integral para consulta artigo por artigo no Drive ou no @AdvogadoLAGFFbot.
-3. Se nenhuma das normas fornecidas tratar do tema, declare explicitamente que não houve correspondência no recorte atual. Jamais invente artigos ou normas.`;
 
-      const btn = document.getElementById("btn-enviar");
-      btn.disabled = true;
-      btn.textContent = `Analisando ${Math.min(normasRelevantes.length, 120)} normas...`;
+Diretrizes obrigatórias de estruturação:
+1. Organize a resposta em ordem hierárquica federativa e kelseniana, separando claramente:
+   - **Âmbito Internacional** (Tratados e Convenções)
+   - **Âmbito Nacional / Federal** (Constituição Federal, Leis Complementares, Leis Ordinárias como ECA/Estatuto da Juventude/etc., Decretos e Resoluções)
+   - **Âmbito Estadual (Pernambuco)** (Constituição Estadual, Leis Estaduais e Decretos de PE)
+   - **Âmbito Municipal** (Leis Orgânicas e Leis Municipais aplicáveis, quando houver no contexto)
+2. Para cada norma citada, informe o número exato, a espécie normativa, a esfera, o grau na Pirâmide de Kelsen e o arquivo bloco ([repositorio_leis_parte_X.txt]) onde se encontra o texto integral.
+3. Se em alguma das esferas não houver norma específica listada no recorte enviado, informe objetivamente qual esfera não apresentou correspondência e sintetize integralmente as normas das demais esferas que constam na lista. Jamais invente artigos ou normas.`;
+
+      btn.textContent = `Analisando ${selecionadas.length} normas selecionadas...`;
 
       try {
-        const resumoBusca = houveFiltroSemantico
-          ? `Foram localizadas ${normasRelevantes.length} normas no recorte correspondentes aos termos (${termosPergunta.join(", ")}); até 120 mais relevantes listadas abaixo:`
-          : `Fontes filtradas no painel (${normasFiltradas.length} normas no recorte; até 120 listadas abaixo):`;
+        const cabecalhoContexto = `${descricaoCascata}
+Correspondências totais localizadas no acervo: Municipal (${contagemPorEsfera.municipal}), Estadual/PE (${contagemPorEsfera.estadual}), Nacional (${contagemPorEsfera.nacional}), Internacional (${contagemPorEsfera.internacional}).
+Amostra prioritária (até 120 normas ordenadas por interseção temática e Pirâmide de Kelsen):
+${amostraFontes}`;
 
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
@@ -465,7 +612,7 @@ Regras obrigatórias:
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{
               role: "user",
-              parts: [{ text: `${resumoBusca}\n${amostraFontes}\n\nPergunta jurídica: ${pergunta}` }]
+              parts: [{ text: `${cabecalhoContexto}\n\nPergunta jurídica: ${pergunta}` }]
             }]
           })
         });
@@ -477,7 +624,7 @@ Regras obrigatórias:
         adicionarMensagemChat("bot", `Erro na consulta: ${err.message}`, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Consultar Acervo Lastreado";
+        btn.textContent = "Consultar Acervo Completo";
       }
     }
 
@@ -570,7 +717,17 @@ Regras obrigatórias:
     });
 
     document.getElementById("btn-usar-contexto").addEventListener("click", () => {
-      adicionarMensagemChat("bot", `📌 Recorte ativo fixado no chat: ${normasFiltradas.length.toLocaleString("pt-BR")} normas filtradas prontas para consulta.`);
+      restringirChatAoFiltroVisual = !restringirChatAoFiltroVisual;
+      const btn = document.getElementById("btn-usar-contexto");
+      if (restringirChatAoFiltroVisual) {
+        btn.textContent = "📌 Modo Chat: Restrito ao Filtro Visual";
+        btn.className = "text-[11px] px-2.5 py-1 rounded bg-amber-600/30 border border-amber-500 text-amber-200 transition";
+        adicionarMensagemChat("bot", `📌 Chat restringido manualmente às ${normasFiltradas.length.toLocaleString("pt-BR")} normas filtradas na tela.`);
+      } else {
+        btn.textContent = "📌 Modo Chat: Acervo Integral (Auto)";
+        btn.className = "text-[11px] px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300 hover:border-amber-500/40 hover:text-amber-300 transition";
+        adicionarMensagemChat("bot", "🌐 Chat restaurado para varredura automática em todo o acervo (1,41 milhão de normas) com cascata territorial.");
+      }
     });
 
     document.getElementById("form-chat").addEventListener("submit", (e) => {

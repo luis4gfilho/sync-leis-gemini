@@ -147,7 +147,7 @@
       <div id="chat-mensagens" class="flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 text-sm">
         <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3 text-xs text-slate-300 leading-relaxed">
           <strong class="text-amber-400 block mb-1">Advogado LAGFF pronto.</strong>
-          Filtre as normas pela <strong>Pirâmide de Kelsen</strong>, esfera federativa ou temática e faça sua consulta jurídica. Todas as respostas serão fundamentadas estritamente nas fontes selecionadas, indicando o arquivo bloco (<code class="text-amber-300">repositorio_leis_parte_X.txt</code>) correspondente.
+          Filtre as normas pela <strong>Pirâmide de Kelsen</strong>, esfera federativa ou temática e faça sua consulta jurídica. O sistema varre todo o recorte filtrado por palavras-chave e fundamenta a resposta indicando o arquivo bloco (<code class="text-amber-300">repositorio_leis_parte_X.txt</code>) correspondente.
         </div>
       </div>
 
@@ -353,6 +353,13 @@
       input.focus();
     };
 
+    function normalizarTextoBusca(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
     async function consultarGemini(pergunta) {
       const apiKey = localStorage.getItem("LAGFF_GEMINI_API_KEY");
       if (!apiKey) {
@@ -361,7 +368,42 @@
         return;
       }
 
-      const amostraFontes = normasFiltradas.slice(0, 35).map(n =>
+      // Varre TODO o recorte filtrado ranqueando pelas palavras-chave da pergunta (sem acentos)
+      const stopwords = new Set([
+        "quais", "qual", "sobre", "para", "como", "direito", "direitos",
+        "relacao", "estado", "pernambuco", "crianca", "criancas",
+        "adolescente", "adolescentes", "norma", "normas", "previsto",
+        "previstos", "preve", "dispoe", "acerca", "entre", "pelos", "pelas"
+      ]);
+      const termosPergunta = normalizarTextoBusca(pergunta)
+        .replace(/[^a-z0-9.\s]/g, " ")
+        .split(/\s+/)
+        .filter(p => p.length > 3 && !stopwords.has(p));
+
+      let normasRelevantes = normasFiltradas;
+      let houveFiltroSemantico = false;
+
+      if (termosPergunta.length > 0) {
+        const pontuadas = [];
+        for (let i = 0; i < normasFiltradas.length; i++) {
+          const n = normasFiltradas[i];
+          const textoBusca = normalizarTextoBusca(`${n.t} ${n.e}`);
+          let pontos = 0;
+          for (let j = 0; j < termosPergunta.length; j++) {
+            if (textoBusca.includes(termosPergunta[j])) pontos++;
+          }
+          if (pontos > 0) {
+            pontuadas.push({ norma: n, pontos });
+          }
+        }
+        if (pontuadas.length > 0) {
+          pontuadas.sort((a, b) => b.pontos - a.pontos);
+          normasRelevantes = pontuadas.map(item => item.norma);
+          houveFiltroSemantico = true;
+        }
+      }
+
+      const amostraFontes = normasRelevantes.slice(0, 120).map(n =>
         `- [${n.c} | Esfera: ${n.es} | Tema: ${n.tm}] ${n.t}: ${n.e} (Arquivo: ${n.f})`
       ).join("\n");
 
@@ -369,13 +411,18 @@
 Responda EXCLUSIVAMENTE com base nas normas listadas no contexto fornecido abaixo.
 Regras obrigatórias:
 1. Cite sempre o número exato da norma, a esfera federativa, o grau na Pirâmide de Kelsen e o arquivo bloco ([repositorio_leis_parte_X.txt]).
-2. Se a resposta não estiver lastreada nas normas filtradas fornecidas, declare explicitamente que o dispositivo não consta no recorte atual e oriente o usuário a ajustar os filtros ou consultar o bloco correspondente no Drive. Jamais invente artigos ou normas.`;
+2. Como o catálogo contém a ementa e o índice dos blocos, sintetize todas as normas pertinentes listadas abaixo e indique em quais blocos ([repositorio_leis_parte_X.txt]) o usuário encontra o texto integral para consulta artigo por artigo no Drive ou no @AdvogadoLAGFFbot.
+3. Se nenhuma das normas fornecidas tratar do tema, declare explicitamente que não houve correspondência no recorte atual. Jamais invente artigos ou normas.`;
 
       const btn = document.getElementById("btn-enviar");
       btn.disabled = true;
-      btn.textContent = "Analisando fontes...";
+      btn.textContent = `Analisando ${Math.min(normasRelevantes.length, 120)} normas...`;
 
       try {
+        const resumoBusca = houveFiltroSemantico
+          ? `Foram localizadas ${normasRelevantes.length} normas no recorte correspondentes aos termos (${termosPergunta.join(", ")}); até 120 mais relevantes listadas abaixo:`
+          : `Fontes filtradas no painel (${normasFiltradas.length} normas no recorte; até 120 listadas abaixo):`;
+
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -383,7 +430,7 @@ Regras obrigatórias:
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{
               role: "user",
-              parts: [{ text: `Fontes filtradas no painel (${normasFiltradas.length} normas no recorte; top 35 exibidas):\n${amostraFontes}\n\nPergunta jurídica: ${pergunta}` }]
+              parts: [{ text: `${resumoBusca}\n${amostraFontes}\n\nPergunta jurídica: ${pergunta}` }]
             }]
           })
         });
